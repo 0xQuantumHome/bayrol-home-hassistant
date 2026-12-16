@@ -849,6 +849,16 @@ SENSOR_TYPES_AUTOMATIC = {
         "entity_category": EntityCategory.DIAGNOSTIC,
         "enabled_default": False,
     },
+    # Calibrated dosing capacity of the pH pump in l/h (one decimal). The
+    # device has separate values for the standard and the 6 l pump; 11.70
+    # (e_c_pump_6l) tells which one is installed (#46). Read-only on
+    # purpose: a wrong value would falsify the dosing calculation.
+    "4.32": {
+        "name": "pH Pump Capacity",
+        "entity_type": "sensor",
+        "pump_capacity": {"standard": "4.32", "pump_6l": "4.217", "condition": "11.70"},
+        "entity_category": EntityCategory.DIAGNOSTIC,
+    },
     # Clock settings, as switches like in the Bayrol app. The device keeps
     # UTC (synchronized via the web when 5.241 is on) and derives the UTC
     # offset from the local time set on the device.
@@ -1549,6 +1559,12 @@ SENSOR_TYPES_AUTOMATIC_SALT = {
 # Additional sensor types for Automatic Cl-pH
 SENSOR_TYPES_AUTOMATIC_CL_PH = {
     **SENSOR_TYPES_AUTOMATIC,  # Include all base sensors
+    "4.33": {
+        "name": "Cl Pump Capacity",
+        "entity_type": "sensor",
+        "pump_capacity": {"standard": "4.33", "pump_6l": "4.218", "condition": "11.70"},
+        "entity_category": EntityCategory.DIAGNOSTIC,
+    },
     "5.166": {
         "name": "Cl Dosing Operating Mode",
         "device_class": None,

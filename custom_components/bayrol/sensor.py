@@ -491,7 +491,13 @@ async def async_setup_entry(
 
     if device_type == "Automatic SALT":
         for sensor_type, sensor_config in SENSOR_TYPES_AUTOMATIC_SALT.items():
-            if sensor_config.get("device_time"):
+            if sensor_config.get("pump_capacity"):
+                entities.append(
+                    BayrolPumpCapacitySensor(
+                        config_entry, sensor_type, sensor_config, mqtt_manager
+                    )
+                )
+            elif sensor_config.get("device_time"):
                 entities.append(
                     BayrolDeviceTimeSensor(
                         config_entry, sensor_type, sensor_config, mqtt_manager
@@ -520,7 +526,13 @@ async def async_setup_entry(
                 entities.append(sensor)
     elif device_type == "Automatic Cl-pH":
         for sensor_type, sensor_config in SENSOR_TYPES_AUTOMATIC_CL_PH.items():
-            if sensor_config.get("device_time"):
+            if sensor_config.get("pump_capacity"):
+                entities.append(
+                    BayrolPumpCapacitySensor(
+                        config_entry, sensor_type, sensor_config, mqtt_manager
+                    )
+                )
+            elif sensor_config.get("device_time"):
                 entities.append(
                     BayrolDeviceTimeSensor(
                         config_entry, sensor_type, sensor_config, mqtt_manager
@@ -686,6 +698,74 @@ class BayrolPumpSensor(SensorEntity):
     @property
     def device_info(self) -> DeviceInfo:
         """Device info."""
+        return DeviceInfo(
+            identifiers={(DOMAIN, self._config_entry.data[BAYROL_DEVICE_ID])},
+            manufacturer="Bayrol",
+        )
+
+
+class BayrolPumpCapacitySensor(SensorEntity):
+    """Calibrated dosing pump capacity in l/h.
+
+    Reads the value of the standard pump or, when the device reports a 6 l
+    pump (condition topic), the one of the 6 l pump.
+    """
+
+    _attr_native_unit_of_measurement = "L/h"
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:pump"
+    _attr_should_poll = False
+
+    def __init__(self, config_entry, key, config, mqtt_manager):
+        """Initialize the pump capacity sensor."""
+        self._config_entry = config_entry
+        self._topics = config["pump_capacity"]
+        self._values: dict[str, int] = {}
+        self._pump_6l: bool | None = None
+        self._attr_name = config.get("name", key)
+        self._attr_unique_id = f"{config_entry.entry_id}_{key}"
+        self._attr_entity_category = config.get("entity_category")
+        device_id = normalize_entity_id_part(config_entry.data[BAYROL_DEVICE_ID])
+        name = normalize_entity_id_part(config.get("name", key))
+        self.entity_id = f"sensor.bayrol_{device_id}_{name}"
+        for kind in ("standard", "pump_6l"):
+            mqtt_manager.subscribe(
+                self._topics[kind], lambda v, kind=kind: self._on_value(kind, v)
+            )
+        mqtt_manager.subscribe(self._topics["condition"], self._on_condition)
+
+    def _on_value(self, kind: str, value) -> None:
+        try:
+            self._values[kind] = int(value)
+        except (TypeError, ValueError):
+            return
+        self._update_state()
+
+    def _on_condition(self, value) -> None:
+        try:
+            self._pump_6l = int(float(value)) == 1
+        except (TypeError, ValueError):
+            return
+        self._update_state()
+
+    def _update_state(self) -> None:
+        if self.hass is not None:
+            self.schedule_update_ha_state()
+
+    @property
+    def native_value(self) -> float | None:
+        """Capacity of the installed pump."""
+        raw = self._values.get("pump_6l" if self._pump_6l else "standard")
+        return None if raw is None else raw / 10
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Which pump the value belongs to."""
+        return {"pump_6l": self._pump_6l}
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        """Return the Bayrol device information."""
         return DeviceInfo(
             identifiers={(DOMAIN, self._config_entry.data[BAYROL_DEVICE_ID])},
             manufacturer="Bayrol",

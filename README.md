@@ -32,8 +32,8 @@ Monitor **and control** your Bayrol pool controller from Home Assistant: water v
 
   | Device | Entities |
   | --- | --- |
-  | Automatic SALT | 128 |
-  | Automatic Cl-pH | 104 |
+  | Automatic SALT | 129 |
+  | Automatic Cl-pH | 106 |
   | Pool Manager 5 Chlorine | 131 |
 
 ## Tested Devices
@@ -97,6 +97,7 @@ A community reference of **all** known MQTT datapoints, including those not impl
 | `4.26` | Redox Alert Max | number | mV |
 | `4.27` | Redox Alert Min | number | mV |
 | `4.28` | Redox Target | number | mV |
+| `4.32` | pH Pump Capacity | sensor | L/h |
 | `4.34` | Minimal Approach to Control the pH | sensor | — |
 | `4.37` | Start Delay | number | min |
 | `4.38` | pH Dosing Cycle | sensor | s |
@@ -237,6 +238,8 @@ The **SE Timed Cycle** sensors show the settings of the timed salt electrolysis 
 | `4.26` | Redox Alert Max | number | mV |
 | `4.27` | Redox Alert Min | number | mV |
 | `4.28` | Redox Target | number | mV |
+| `4.32` | pH Pump Capacity | sensor | L/h |
+| `4.33` | Cl Pump Capacity | sensor | L/h |
 | `4.34` | Minimal Approach to Control the pH | sensor | — |
 | `4.37` | Start Delay | number | min |
 | `4.38` | pH Dosing Cycle | sensor | s |

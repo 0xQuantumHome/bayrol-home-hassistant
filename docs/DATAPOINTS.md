@@ -205,8 +205,8 @@ applies to both.
 | `4.28` | Setpoint for redox control | both | Redox Target (`number`) |
 | `4.29` | Time interval for redox monitoring | both | — |
 | `4.30` | Approximation for redox monitoring | both | — |
-| `4.32` | Dosing capacity of the pH pump | both | — |
-| `4.33` | Dosing capacity of the chlorine pump | both | — |
+| `4.32` | Dosing capacity of the pH pump | both | pH Pump Capacity (`sensor`) |
+| `4.33` | Dosing capacity of the chlorine pump | both | Cl Pump Capacity (`sensor`, Cl-pH) |
 | `4.34` | Approximation for automatic pH monitoring | both | Minimal Approach to Control the pH (`sensor`) |
 | `4.35` | Desired pH pump runtime | both | — |
 | `4.36` | Rinse time | both | — |
@@ -279,8 +279,8 @@ applies to both.
 | `4.202` | Stop time-limited dosing at a redox value of | both | — |
 | `4.209` | Adjust 'normal' dosing amount (redox) | both | — |
 | `4.213` | Salt electrolysis switched off, if temperature below | SALT | — |
-| `4.217` | Dosing capacity of the pH pump | both | — |
-| `4.218` | Dosing capacity of the chlorine pump | both | — |
+| `4.217` | Dosing capacity of the pH pump | both | part of pH Pump Capacity (`sensor`, 6 l pump) |
+| `4.218` | Dosing capacity of the chlorine pump | both | part of Cl Pump Capacity (`sensor`, 6 l pump) |
 | `4.221` | Start time | both | — |
 | `4.222` | Stop time | both | — |
 | `4.223` | Days of week | both | — |
